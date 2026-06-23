@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoreboard PSHT No-Discors</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0a0a0a;color:#fff;height:100vh;overflow:hidden}
+
+.header{
+  background:linear-gradient(90deg,#1e1b4b,#4c1d95);
+  text-align:center;padding:12px;font-size:22px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:20px;
+  box-shadow:0 4px 20px rgba(124,58,237,0.3)
+}
+.header img{height:45px;filter:drop-shadow(0 0 5px #fff)}
+
+.container{display:flex;height:calc(100vh - 70px);gap:15px;padding:15px}
+
+.col{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  padding:20px;border-radius:20px;border:3px solid;
+  background:rgba(255,255,255,0.03);backdrop-filter:blur(10px)
+}
+.biru{border-color:#3b82f6;box-shadow:0 0 30px rgba(59,130,246,0.2)}
+.merah{border-color:#ef4444;box-shadow:0 0 30px rgba(239,68,68,0.2)}
+.tengah{border-color:#a855f7;min-width:280px}
+
+.label-warna{font-size:24px;font-weight:900;margin-bottom:10px;letter-spacing:4px;text-shadow:0 0 10px currentColor}
+.biru.label-warna{color:#3b82f6}
+.merah.label-warna{color:#ef4444}
+
+.atlet-foto{
+  width:140px;height:140px;border-radius:50%;
+  border:4px solid #555;object-fit:cover;background:#1a1a1a;
+  margin-bottom:15px;box-shadow:0 0 20px rgba(255,255,255,0.1)
+}
+.title{font-size:32px;font-weight:900;margin:8px 0;text-align:center}
+.perguruan{font-size:16px;color:#aaa;margin-bottom:15px;text-align:center}
+.score{
+  font-size:120px;font-weight:900;margin:20px 0;
+  text-shadow:0 0 30px currentColor;transition:all 0.2s
+}
+.biru.score{color:#3b82f6}
+.merah.score{color:#ef4444}
+
+.btn-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin-top:15px}
+.btn{
+  padding:18px;font-size:20px;border:none;border-radius:12px;
+  cursor:pointer;background:#1e1e1e;color:#fff;border:2px solid #333;
+  font-weight:700;transition:0.2s
+}
+.btn:hover{background:#2a2a2a;transform:scale(1.05)}
+.btn:active{transform:scale(0.95)}
+.btn.biru-btn{border-color:#3b82f6}
+.btn.merah-btn{border-color:#ef4444}
+
+.timer{
+  font-size:80px;font-weight:900;color:#fbbf24;margin:20px 0;
+  text-shadow:0 0 20px #fbbf24
+}
+.babak-btn{
+  width:100%;padding:14px;margin:8px 0;border:none;border-radius:12px;
+  font-size:18px;font-weight:bold;cursor:pointer;background:#1e1e1e;
+  color:#fff;border:2px solid #333;transition:0.2s
+}
+.babak-btn:hover{background:#2a2a2a}
+.babak-btn.active{background:#7c3aed;border-color:#7c3aed;box-shadow:0 0 15px #7c3aed}
+.btn-mulai{background:#16a34a;border-color:#16a34a}
+.btn-reset{background:#dc2626;border-color:#dc2626}
+
+.settings-btn{
+  position:fixed;top:15px;right:15px;background:#1e1e1e;
+  border:2px solid #555;border-radius:50%;width:55px;height:55px;
+  font-size:26px;cursor:pointer;z-index:1001;transition:0.3s
+}
+.settings-btn:hover{transform:rotate(90deg);background:#2a2a2a}
+
+.settings-panel{
+  position:fixed;top:80px;right:15px;background:#111;
+  padding:25px;border-radius:20px;border:2px solid #333;
+  z-index:1000;display:none;width:330px;max-height:85vh;overflow-y:auto
+}
+.settings-panel.active{display:block}
+.settings-panel h3{margin:15px 0 8px 0;font-size:18px;color:#fbbf24}
+
+input,select{
+  width:100%;padding:12px;margin:6px 0;background:#1a1a1a;
+  border:2px solid #333;border-radius:10px;color:#fff;font-size:15px
+}
+input[type="file"]{font-size:13px}
+input[type="file"]::file-selector-button{
+  padding:6px 12px;background:#3b82f6;border:none;border-radius:6px;
+  color:#fff;cursor:pointer;margin-right:10px
+}
+.save-btn{
+  width:100%;padding:14px;margin-top:15px;background:#16a34a;
+  border:none;border-radius:10px;color:#fff;font-weight:bold;
+  cursor:pointer;font-size:16px
+}
+
+.status{
+  position:fixed;bottom:15px;left:15px;font-size:15px;color:#22c55e;
+  background:rgba(0,0,0,0.5);padding:8px 15px;border-radius:20px
+}
+
+/* MODE JURI: Sembunyiin kontrol operator */
+.mode-juri.babak-control,.mode-juri.btn-mulai,.mode-juri.btn-reset{display:none!important}
+
+/* MODE OPERATOR: Sembunyiin tombol nilai */
+.mode-operator.btn-grid{display:none!important}
+
+/* MODE DISPLAY: Fullscreen clean */
+.mode-display.settings-btn,
+.mode-display.btn,
+.mode-display.input,
+.mode-display.select,
+.mode-display.babak-btn,
+.mode-display.timer,
+.mode-display.header{display:none!important}
+
+.mode-display.container{
+  flex-direction:column;gap:40px;padding:60px;height:100vh;
+  justify-content:center
+}
+
+.mode-display.col{
+  border:none;background:transparent;padding:30px;
+  height:calc(50vh - 40px);justify-content:center
+}
+
+.mode-display.atlet-foto{
+  width:280px;height:280px;border-width:6px;margin-bottom:30px
+}
+
+.mode-display.title{font-size:70px;margin:20px 0}
+.mode-display.perguruan{
+  display:block!important;font-size:32px;color:#ccc;margin-bottom:30px
+}
+.mode-display.score{font-size:260px;margin:0;line-height:1}
+.mode-display.label-warna{font-size:45px;letter-spacing:8px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="header">
+  <img id="logoKiri" src="" alt="Logo">
+  <span id="judulPerguruan">KEJUARAAN PSHT</span>
+  <img id="logoKanan" src="" alt="Logo">
+</div>
+
+<div class="container">
+  <div class="col biru">
+    <div class="label-warna">BIRU</div>
+    <img class="atlet-foto" id="fotoBiru" src="https://via.placeholder.com/140" alt="Foto Biru">
+    <div class="title" id="namaBiru">ATLET BIRU</div>
+    <div class="perguruan" id="perguruanBiru">PERGURUAN BIRU</div>
+    <div class="score" id="scoreBiru">0</div>
+    <div class="btn-grid">
+      <button class="btn biru-btn" onclick="addScore('biru',1)">+1</button>
+      <button class="btn biru-btn" onclick="addScore('biru',2)">+2</button>
+      <button class="btn biru-btn" onclick="addScore('biru',3)">+3</button>
+    </div>
+  </div>
+
+  <div class="col tengah">
+    <div class="timer" id="timer">03:00</div>
+    <div class="babak-control">
+      <button class="babak-btn active" onclick="setBabak(1)">BABAK 1</button>
+      <button class="babak-btn" onclick="setBabak(2)">BABAK 2</button>
+      <button class="babak-btn" onclick="setBabak(3)">BABAK 3</button>
+      <button class="babak-btn btn-mulai" id="btnMulai" onclick="toggleTimer()">MULAI</button>
+      <button class="babak-btn btn-reset" onclick="resetAll()">RESET</button>
+    </div>
+  </div>
+
+  <div class="col merah">
+    <div class="label-warna">MERAH</div>
+    <img class="atlet-foto" id="fotoMerah" src="https://via.placeholder.com/140" alt="Foto Merah">
+    <div class="title" id="namaMerah">ATLET MERAH</div>
+    <div class="perguruan" id="perguruanMerah">PERGURUAN MERAH</div>
+    <div class="score" id="scoreMerah">0</div>
+    <div class="btn-grid">
+      <button class="btn merah-btn" onclick="addScore('merah',1)">+1</button>
+      <button class="btn merah-btn" onclick="addScore('merah',2)">+2</button>
+      <button class="btn merah-btn" onclick="addScore('merah',3)">+3</button>
+    </div>
+  </div>
+</div>
+
+<button class="settings-btn" onclick="toggleSettings()">⚙️</button>
+<div class="settings-panel" id="settingsPanel">
+  <h3>🎮 Pilih Mode</h3>
+  <select id="modeSelect">
+    <option value="operator">MODE OPERATOR</option>
+    <option value="juri">MODE JURI</option>
+    <option value="display">MODE DISPLAY</option>
+  </select>
+
+  <div id="settingOperator">
+    <h3>🏆 Judul & Logo</h3>
+    <input id="judulInput" placeholder="Nama Kejuaraan">
+    <input type="file" id="logoKiriInput" accept="image/*">
+    <input type="file" id="logoKananInput" accept="image/*">
+
+    <h3>🔵 Atlet Biru</h3>
+    <input id="inputNamaBiru" placeholder="Nama Atlet Biru">
+    <input id="inputPerguruanBiru" placeholder="Nama Perguruan Biru">
+    <input type="file" id="fotoBiruInput" accept="image/*">
+
+    <h3>🔴 Atlet Merah</h3>
+    <input id="inputNamaMerah" placeholder="Nama Atlet Merah">
+    <input id="inputPerguruanMerah" placeholder="Nama Perguruan Merah">
+    <input type="file" id="fotoMerahInput" accept="image/*">
+
+    <button class="save-btn" onclick="saveAll()">SIMPAN SEMUA</button>
+  </div>
+</div>
+
+<div class="status" id="status">Connecting...</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getDatabase, ref, onValue, update, get, set } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+const app = initializeApp({
+  databaseURL: "https://juri-silat-psht-by-4n4n9-default-rtdb.asia-southeast1.firebasedatabase.app/"
+});
+const db = getDatabase(app);
+const dataRef = ref(db, 'match');
+
+let mode = localStorage.getItem('juriMode') || 'operator';
+let timerInterval = null;
+let isRunning = false;
+
+document.getElementById('modeSelect').value = mode;
+applyMode();
+
+window.toggleSettings = () => document.getElementById('settingsPanel').classList.toggle('active');
+
+function applyMode() {
+  document.body.classList.remove('mode-juri','mode-display','mode-operator');
+  document.body.classList.add('mode-' + mode);
+  document.getElementById('settingOperator').style.display = mode==='operator'?'block':'none';
+}
+
+document.getElementById('modeSelect').onchange = (e) => {
+  mode = e.target.value;
+  localStorage.setItem('juriMode', mode);
+  applyMode();
+  location.reload();
+}
+
+async function initData() {
+  const snap = await get(dataRef);
+  if(!snap.exists()) {
+    await set(dataRef, {
+      biru: 0, merah: 0, timer: 180, babak: 1,
+      namaBiru: 'ATLET BIRU', namaMerah: 'ATLET MERAH',
+      perguruanBiru: 'PERGURUAN BIRU', perguruanMerah: 'PERGURUAN MERAH',
+      judul: 'KEJUARAAN PSHT',
+      fotoBiru: 'https://via.placeholder.com/140',
+      fotoMerah: 'https://via.placeholder.com/140',
+      logoKiri: '', logoKanan: ''
+    });
+  }
+}
+initData();
+
+onValue(dataRef, (snap) => {
+  const d = snap.val();
+  if(!d) return;
+
+  document.getElementById('scoreBiru').textContent = d.biru;
+  document.getElementById('scoreMerah').textContent = d.merah;
+  document.getElementById('namaBiru').textContent = d.namaBiru;
+  document.getElementById('namaMerah').textContent = d.namaMerah;
+  document.getElementById('perguruanBiru').textContent = d.perguruanBiru;
+  document.getElementById('perguruanMerah').textContent = d.perguruanMerah;
+  document.getElementById('judulPerguruan').textContent = d.judul;
+  document.getElementById('fotoBiru').src = d.fotoBiru;
+  document.getElementById('fotoMerah').src = d.fotoMerah;
+  if(d.logoKiri) document.getElementById('logoKiri').src = d.logoKiri;
+  if(d.logoKanan) document.getElementById('logoKanan').src = d.logoKanan;
+
+  let m = Math.floor(d.timer/60);
+  let s = d.timer%60;
+  document.getElementById('timer').textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+
+  document.querySelectorAll('.babak-btn').forEach((b,i) => {
+    b.classList.remove('active');
+    if(i === d.babak-1) b.classList.add('active');
+  });
+
+  document.getElementById('status').textContent = '✓ Online - ' + mode.toUpperCase();
+});
+
+window.addScore = async (warna, nilai) => {
+  if(mode!== 'juri') return;
+  const snap = await get(dataRef);
+  const d = snap.val();
+  update(dataRef, {[warna]: d[warna] + nilai});
+}
+
+window.toggleTimer = () => {
+  if(mode!== 'operator') return;
+  isRunning =!isRunning;
+  document.getElementById('btnMulai').textContent = isRunning? 'PAUSE' : 'MULAI';
+  if(isRunning) {
+    timerInterval = setInterval(async () => {
+      const snap = await get(dataRef);
+      let t = snap.val().timer;
+      if(t > 0) update(dataRef, {timer: t - 1});
+      else {clearInterval(timerInterval); isRunning = false; document.getElementById('btnMulai').textContent = 'MULAI';}
+    }, 1000);
+  } else clearInterval(timerInterval);
+}
+
+window.resetAll = () => {
+  if(mode!== 'operator') return;
+  clearInterval(timerInterval);
+  isRunning = false;
+  update(dataRef, {biru:0, merah:0, timer:180, babak:1});
+  document.getElementById('btnMulai').textContent = 'MULAI';
+}
+
+window.setBabak = (n) => {
+  if(mode!== 'operator') return;
+  update(dataRef, {babak: n});
+}
+
+window.saveAll = async () => {
+  const updateData = {
+    namaBiru: document.getElementById('inputNamaBiru').value || 'ATLET BIRU',
+    namaMerah: document.getElementById('inputNamaMerah').value || 'ATLET MERAH',
+    perguruanBiru: document.getElementById('inputPerguruanBiru').value || 'PERGURUAN BIRU',
+    perguruanMerah: document.getElementById('inputPerguruanMerah').value || 'PERGURUAN MERAH',
+    judul: document.getElementById('judulInput').value || 'KEJUARAAN PSHT'
+  };
+
+  const uploadFile = (input) => {
+    return new Promise(resolve => {
+      if(input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.readAsDataURL(input.files[0]);
+      } else resolve(null);
+    });
+  };
+
+  const [fotoBiru, fotoMerah, logoKiri, logoKanan] = await Promise.all([
+    uploadFile(document.getElementById('fotoBiruInput')),
+    uploadFile(document.getElementById('fotoMerahInput')),
+    uploadFile(document.getElementById('logoKiriInput')),
+    uploadFile(document.getElementById('logoKananInput'))
+  ]);
+
+  if(fotoBiru) updateData.fotoBiru = fotoBiru;
+  if(fotoMerah) updateData.fotoMerah = fotoMerah;
+  if(logoKiri) updateData.logoKiri = logoKiri;
+  if(logoKanan) updateData.logoKanan = logoKanan;
+
+  await update(dataRef, updateData);
+  alert('✅ Data tersimpan!');
+  location.reload();
+}
+</script>
+</body>
+</html>
